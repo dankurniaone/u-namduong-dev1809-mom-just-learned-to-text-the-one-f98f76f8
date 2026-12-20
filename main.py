@@ -1,22 +1,25 @@
 import os
+from pathlib import Path
 
-LINE = "ITS MOM!! I hit Share Location by mistake. It says Taco Bell, not the gym. Bring your mother a Crunchwrap Supreme."
+ENTRY = "Sunday is 5 now, I edited it by accident. If you find the old 6 under this message, do NOT obey the old 6. -Mom"
 
 
 def main():
+    targets = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    targets = tuple(
-        directory
-        for directory in (env_dir, "/output", os.path.join(".", "output"))
-        if directory
-    )
+    if env_dir:
+        targets.append(Path(env_dir))
+    targets.extend([Path("/output"), Path("./output")])
 
+    seen = set()
     for directory in targets:
+        key = str(directory)
+        if key in seen:
+            continue
+        seen.add(key)
         try:
-            os.makedirs(directory, exist_ok=True)
-            path = os.path.join(directory, "entry.txt")
-            with open(path, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(LINE + "\n")
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "entry.txt").write_text(ENTRY, encoding="utf-8")
         except Exception:
             pass
 
